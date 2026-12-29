@@ -1531,11 +1531,30 @@
 
       parts.forEach(part => {
         const low = part.toLowerCase();
-        const matched = products.find(p => {
-          const enWords = p.en.toLowerCase().split(/[\s()]+/).filter(w => w.length > 2);
-          const enMatch = p.en.toLowerCase().includes(low) || enWords.some(w => low.includes(w));
-          const teMatch = p.te && low.includes(p.te.toLowerCase());
-          return enMatch || teMatch;
+        // Match product more accurately: avoid generic words like 'gram'/'flour'/'powder' matching wrong items
+        const GENERIC_WORDS = new Set(['gram', 'grams', 'kg', 'kgs', 'kilo', 'litre', 'liter', 'litres', 'ltr', 'ml', 'pkt', 'packet', 'pack', 'pc', 'pcs', 'piece', 'flour', 'powder', 'dal', 'oil', 'rice', 'mix', 'bar', 'soap', 'roll', 'pair']);
+        const tokens = low.split(/[\s(),/\-]+/).filter(Boolean);
+        let matched = null;
+        let bestScore = 0;
+
+        products.forEach(p => {
+          const pEn = (p.en || '').toLowerCase();
+          const pTe = (p.te || '').toLowerCase();
+          let score = 0;
+
+          if (pTe && low.includes(pTe)) score += 10;
+          if (pEn === low) score += 10;
+
+          const pWords = pEn.split(/[\s(),/\-]+/).filter(w => w.length > 2 && !GENERIC_WORDS.has(w));
+          pWords.forEach(w => {
+            // Whole-word match only (so 'gram' doesn't match '500g')
+            if (tokens.includes(w)) score += 4;
+          });
+
+          if (score > bestScore) {
+            bestScore = score;
+            matched = p;
+          }
         });
 
         const priceMatch = part.match(/(?:₹|rs\.?|rupees?|రూపాయలు|రూ\.?)\s*(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s*(?:₹|rs\.?|rupees?|రూపాయలు|రూ\.?)/i);
@@ -1543,7 +1562,18 @@
         if (matched && !priceMatch) {
           const qtyMatch = part.match(/(\d+(?:\.\d+)?)/);
           const qty = qtyMatch ? parseFloat(qtyMatch[1]) : 1;
-          addToCart(matched.id, qty);
+          // Detect unit spoken or typed (g/grams/gm, kg, ml, l/litre)
+          let unitOverride = null;
+          if (/\b\d+(?:\.\d+)?\s*(?:g|gm|gms|gram|grams|గ్రా|గ్రాములు)\b/i.test(part)) {
+            unitOverride = 'g';
+          } else if (/\b\d+(?:\.\d+)?\s*(?:kg|kgs|kilo|kilos|కేజీ|కిలో)\b/i.test(part)) {
+            unitOverride = 'kg';
+          } else if (/\b\d+(?:\.\d+)?\s*(?:ml|మి\.లీ)\b/i.test(part)) {
+            unitOverride = 'ml';
+          } else if (/\b\d+(?:\.\d+)?\s*(?:l|ltr|liter|litre|liters|litres|లీటర్)\b/i.test(part)) {
+            unitOverride = 'L';
+          }
+          addToCart(matched.id, qty, unitOverride);
           addedCount++;
           return;
         }
@@ -1698,12 +1728,16 @@
       }).join('');
     }
 
-    function addToCart(productId, qty = 1) {
+    function addToCart(productId, qty = 1, unitOverride = null) {
       const p = products.find(x => x.id === productId);
       if (!p) return;
-      const existing = cart.find(c => !c.isCustom && c.productId === productId);
+      const targetUnit = (unitOverride && getUnitOptions({ baseUnit: p.unit, unit: p.unit }).includes(unitOverride))
+        ? unitOverride
+        : p.unit;
+      const existing = cart.find(c => !c.isCustom && c.productId === productId && c.unit === targetUnit);
       if (existing) {
-        existing.qty = Math.round((existing.qty + qty) * 100) / 100;
+        existing.qty = Math.round((existing.qty + qty) * 1000) / 1000;
+        existing.manualPrice = null;
       } else {
         cart.push({
           key: 'c_' + Date.now() + Math.random().toString(36).slice(2, 6),
@@ -1711,15 +1745,15 @@
           en: p.en,
           te: p.te || '',
           baseUnit: p.unit,
-          unit: p.unit,
+          unit: targetUnit,
           price: Number(p.price),
-          qty: Math.round(qty * 100) / 100,
+          qty: Math.round(qty * 1000) / 1000,
           manualPrice: null,
           isCustom: false
         });
       }
       renderCart();
-      showToast(`${pName(p)} added!`);
+      showToast(`${pName(p)} (${qty} ${targetUnit}) added!`);
     }
 
     function addCustomToCart(name, qty, price) {
