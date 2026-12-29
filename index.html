@@ -1304,6 +1304,73 @@
     // ==================== HELPERS ====================
     const fmt = n => '₹' + (Number(n) || 0).toFixed(2);
     const pName = item => (lang === 'te' && item.te ? item.te : item.en);
+    const pBiName = item => {
+      const en = (item.en || '').trim();
+      const te = (item.te || '').trim();
+      if (en && te && en.toLowerCase() !== te.toLowerCase()) {
+        return lang === 'te' ? `${te} (${en})` : `${en} (${te})`;
+      }
+      return en || te || '';
+    };
+
+    // Offline common EN <-> TE dictionary for custom products
+    const CUSTOM_TRANS_MAP = {
+      'rice': 'బియ్యం', 'sugar': 'చక్కెర', 'salt': 'ఉప్పు', 'oil': 'నూనె', 'dal': 'పప్పు',
+      'milk': 'పాలు', 'curd': 'పెరుగు', 'egg': 'గుడ్డు', 'eggs': 'గుడ్లు', 'soap': 'సబ్బు',
+      'shampoo': 'షాంపూ', 'paste': 'పేస్ట్', 'toothpaste': 'టూత్‌పేస్ట్', 'brush': 'బ్రష్',
+      'tea': 'టీ', 'coffee': 'కాఫీ', 'biscuit': 'బిస్కెట్', 'biscuits': 'బిస్కెట్లు',
+      'chips': 'చిప్స్', 'chocolate': 'చాక్లెట్', 'chocolates': 'చాక్లెట్లు', 'bread': 'బ్రెడ్',
+      'water': 'నీళ్ళు', 'juice': 'జ్యూస్', 'flour': 'పిండి', 'atta': 'గోధుమ పిండి',
+      'rava': 'రవ్వ', 'semiya': 'సేమియా', 'jaggery': 'బెల్లం', 'honey': 'తేనె',
+      'turmeric': 'పసుపు', 'chilli': 'కారం', 'pepper': 'మిరియాలు', 'jeera': 'జీలకర్ర',
+      'mustard': 'ఆవాలు', 'tamarind': 'చింతపండు', 'onion': 'ఉల్లిపాయ', 'potato': 'బంగాళదుంప',
+      'tomato': 'టమాటో', 'garlic': 'వెల్లుల్లి', 'ginger': 'అల్లం', 'coconut': 'కొబ్బరి',
+      'butter': 'బటర్', 'ghee': 'నెయ్యి', 'paneer': 'పనీర్', 'cheese': 'చీజ్',
+      'detergent': 'డిటర్జెంట్', 'powder': 'పౌడర్', 'broom': 'చీపురు', 'candle': 'కొవ్వొత్తి',
+      'candles': 'కొవ్వొత్తులు', 'matchbox': 'అగ్గిపెట్టె', 'agarbatti': 'అగరబత్తీ',
+      'camphor': 'కర్పూరం', 'pen': 'పెన్', 'book': 'పుస్తకం', 'notebook': 'నోట్‌బుక్',
+      'battery': 'బ్యాటరీ', 'bulb': 'బల్బ్', 'glue': 'గ్లూ', 'bag': 'బ్యాగ్', 'bags': 'బ్యాగులు',
+      'noodles': 'నూడుల్స్', 'maggi': 'మ్యాగీ', 'pickle': 'పచ్చడి', 'papad': 'అప్పడం',
+      'jam': 'జామ్', 'ketchup': 'కెచప్', 'sauce': 'సాస్', 'oats': 'ఓట్స్',
+      'almonds': 'బాదం', 'cashew': 'జీడిపప్పు', 'raisins': 'కిస్మిస్', 'dates': 'ఖర్జూరం',
+      'peanuts': 'పల్లీలు', 'groundnuts': 'పల్లీలు', 'cool drink': 'కూల్ డ్రింక్', 'soda': 'సోడా'
+    };
+
+    function guessTeluguName(enText) {
+      const low = (enText || '').trim().toLowerCase();
+      if (!low) return '';
+      if (CUSTOM_TRANS_MAP[low]) return CUSTOM_TRANS_MAP[low];
+      // Check if any known inventory product matches
+      const match = products.find(p => p.en && p.en.toLowerCase() === low && p.te);
+      if (match) return match.te;
+      // Translate word-by-word for known words
+      const words = low.split(/\s+/);
+      let found = false;
+      const mapped = words.map(w => {
+        if (CUSTOM_TRANS_MAP[w]) { found = true; return CUSTOM_TRANS_MAP[w]; }
+        return w;
+      });
+      return found ? mapped.join(' ') : '';
+    }
+
+    async function translateCustomTextOnline(itemKey, text, targetLang = 'te') {
+      if (!text || !navigator.onLine) return;
+      try {
+        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${targetLang}&dt=t&q=${encodeURIComponent(text)}`;
+        const res = await fetch(url);
+        if (!res.ok) return;
+        const data = await res.json();
+        const translated = (data && data[0] && data[0].map(x => x[0]).join('')) || '';
+        if (translated && translated.trim().toLowerCase() !== text.trim().toLowerCase()) {
+          const item = cart.find(c => c.key === itemKey);
+          if (item) {
+            if (targetLang === 'te') item.te = translated.trim();
+            else item.en = translated.trim();
+            renderCart();
+          }
+        }
+      } catch (e) {}
+    }
     const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 
     function showToast(msg, type = 'success') {
@@ -1757,17 +1824,27 @@
     }
 
     function addCustomToCart(name, qty, price) {
+      const hasTelugu = /[\u0C00-\u0C7F]/.test(name);
+      const key = 'cust_' + Date.now() + Math.random().toString(36).slice(2, 6);
+      const enVal = hasTelugu ? name : name;
+      const teVal = hasTelugu ? name : (guessTeluguName(name) || '');
       cart.push({
-        key: 'cust_' + Date.now() + Math.random().toString(36).slice(2, 6),
+        key,
         productId: null,
-        en: name,
-        te: name,
+        en: enVal,
+        te: teVal,
         unit: 'pc',
         price: Number(price),
         qty: Math.round(qty * 100) / 100,
         isCustom: true
       });
       renderCart();
+      // If online and no local translation found, auto-translate via Google Translate endpoint
+      if (!hasTelugu && !teVal) {
+        translateCustomTextOnline(key, name, 'te');
+      } else if (hasTelugu) {
+        translateCustomTextOnline(key, name, 'en');
+      }
     }
 
     function getBaseQty(item) {
@@ -1876,7 +1953,7 @@
           <div class="cart-item-top">
             <div>
               <div class="cart-item-name">
-                ${esc(pName(item))}
+                ${esc(pBiName(item))}
                 ${item.isCustom ? `<span class="badge badge-amber" style="margin-left:4px;">${I18N[lang].custom_badge}</span>` : ''}
               </div>
               <div style="font-size:11px;color:var(--text-muted);">₹${item.price.toFixed(2)} / ${esc(item.baseUnit || item.unit)}</div>
@@ -2050,7 +2127,7 @@
       }
       document.getElementById('rec-tbody').innerHTML = sale.items.map(i => `
         <tr>
-          <td>${esc(pName(i))}${i.isCustom ? ' *' : ''}</td>
+          <td>${esc(pBiName(i))}${i.isCustom ? ' *' : ''}</td>
           <td>${i.qty} ${esc(i.unit)}</td>
           <td>${fmt(getLineTotal(i))}</td>
         </tr>
@@ -2066,7 +2143,7 @@
         `Payment: ${sale.paymentMode === 'udhaar' ? 'Khata/Udhaar (' + sale.customerName + ')' : 'Cash/UPI'}`,
         `------------------------`
       ];
-      sale.items.forEach(i => lines.push(`${pName(i)} (${i.qty} ${i.unit}) = ₹${getLineTotal(i).toFixed(2)}`));
+      sale.items.forEach(i => lines.push(`${pBiName(i)} (${i.qty} ${i.unit}) = ₹${getLineTotal(i).toFixed(2)}`));
       lines.push(`------------------------`);
       lines.push(`*Total: ₹${sale.total.toFixed(2)}*`);
       lines.push(I18N[lang].thank_you);
@@ -2083,7 +2160,7 @@
 
       const rowsHtml = sale.items.map(i => `
         <tr>
-          <td style="padding:6px 0;border-bottom:1px solid #e5e7eb;">${esc(pName(i))}${i.isCustom ? ' *' : ''}</td>
+          <td style="padding:6px 0;border-bottom:1px solid #e5e7eb;">${esc(pBiName(i))}${i.isCustom ? ' *' : ''}</td>
           <td style="padding:6px 4px;border-bottom:1px solid #e5e7eb;text-align:center;">${i.qty} ${esc(i.unit)}</td>
           <td style="padding:6px 0;border-bottom:1px solid #e5e7eb;text-align:right;font-weight:700;">${fmt(getLineTotal(i))}</td>
         </tr>
@@ -2304,7 +2381,7 @@
 
       // Item Rows
       sale.items.forEach(item => {
-        const name = `${pName(item)}${item.isCustom ? ' *' : ''}`;
+        const name = `${pBiName(item)}${item.isCustom ? ' *' : ''}`;
         const shortName = name.length > 26 ? name.slice(0, 25) + '…' : name;
         ctx.fillStyle = '#111827';
         ctx.font = '600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Telugu", Arial, sans-serif';
