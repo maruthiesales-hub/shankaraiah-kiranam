@@ -279,19 +279,61 @@
     .search-input-wrap { position: relative; flex: 1; }
     .search-row .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 15px; pointer-events: none; }
     .search-row .input { padding-left: 36px; }
+    .search-row .input.has-arrow { padding-right: 42px; }
 
-    .product-picker-card {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 12px;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+    .search-arrow-btn {
+      position: absolute;
+      right: 5px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary-dark);
+      font-size: 16px;
+      font-weight: 900;
+      background: var(--primary-50);
+      transition: transform 0.2s ease, background 0.15s;
     }
-    .picker-row { display: flex; gap: 8px; align-items: stretch; }
+    .search-arrow-btn:hover { background: var(--primary-light); }
+    .search-arrow-btn.open { transform: translateY(-50%) rotate(180deg); background: var(--primary-light); }
 
+    /* Expandable product grid panel on Sales tab */
+    .sale-grid-panel { display: none; margin-bottom: 12px; }
+    .sale-grid-panel.open { display: block; animation: fadeIn 0.18s ease; }
+
+    /* Category Filter Chips */
+    .cat-chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .cat-chips::-webkit-scrollbar { display: none; }
+    .cat-chip {
+      padding: 6px 12px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      border: 1px solid #d1d5db;
+      background: #fff;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .cat-chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(4, 120, 87, 0.22);
+    }
+
+    /* Classic Product Card Grid Format */
     .products-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -309,8 +351,10 @@
       gap: 6px;
       box-shadow: var(--shadow);
       cursor: pointer;
+      transition: transform 0.1s, border-color 0.15s;
     }
     .prod-card:hover { border-color: var(--primary); }
+    .prod-card:active { transform: scale(0.98); }
     .prod-card.low-stock { border-color: #fca5a5; background: #fffafb; }
     .prod-name { font-size: 14px; font-weight: 800; color: var(--text); }
     .prod-sub { font-size: 11px; color: var(--text-muted); }
@@ -511,13 +555,13 @@
         </div>
       </div>
       <div class="header-actions">
-        <button class="hdr-btn" onclick="openShareModal()" title="Share App">
+        <button type="button" class="hdr-btn" onclick="openShareModal()" title="Share App">
           <span>📤</span><span class="label-desktop" data-i18n="share_app">Share</span>
         </button>
-        <button class="hdr-btn" onclick="openBackupModal()" title="Backup & Restore">
+        <button type="button" class="hdr-btn" onclick="openBackupModal()" title="Backup & Restore">
           <span>💾</span><span class="label-desktop" data-i18n="backup">Backup</span>
         </button>
-        <button class="hdr-btn lang-btn" onclick="toggleLanguage()" id="lang-toggle-btn">
+        <button type="button" class="hdr-btn lang-btn" onclick="toggleLanguage()" id="lang-toggle-btn">
           తెలుగు
         </button>
       </div>
@@ -525,19 +569,19 @@
 
     <!-- Navigation Tabs (Top on Desktop, Fixed Bottom on Mobile) -->
     <nav class="nav-bar" aria-label="Main Navigation">
-      <button class="nav-btn active" data-tab="sales" onclick="switchTab('sales')">
+      <button type="button" class="nav-btn active" data-tab="sales" onclick="switchTab('sales')">
         <span class="nav-icon">🧾</span>
         <span data-i18n="tab_sales">Sales</span>
       </button>
-      <button class="nav-btn" data-tab="products" onclick="switchTab('products')">
+      <button type="button" class="nav-btn" data-tab="products" onclick="switchTab('products')">
         <span class="nav-icon">📦</span>
         <span data-i18n="tab_products">Products</span>
       </button>
-      <button class="nav-btn" data-tab="history" onclick="switchTab('history')">
+      <button type="button" class="nav-btn" data-tab="history" onclick="switchTab('history')">
         <span class="nav-icon">📊</span>
         <span data-i18n="tab_history">History</span>
       </button>
-      <button class="nav-btn" data-tab="khatas" onclick="switchTab('khatas')">
+      <button type="button" class="nav-btn" data-tab="khatas" onclick="switchTab('khatas')">
         <span class="nav-icon">📒</span>
         <span data-i18n="tab_khatas">Khatas</span>
         <span class="nav-badge" id="khata-nav-badge" style="display:none;">0</span>
@@ -549,13 +593,13 @@
     <!-- URL Import Notification Banner -->
     <div id="url-banner" class="banner" style="display:none;">
       <span id="url-banner-text"></span>
-      <button class="btn btn-sm btn-outline" onclick="document.getElementById('url-banner').style.display='none'">✕</button>
+      <button type="button" class="btn btn-sm btn-outline" onclick="document.getElementById('url-banner').style.display='none'">✕</button>
     </div>
 
     <!-- ==================== TAB 1: SALES (NEW SALE / BILLING) ==================== -->
     <section id="tab-sales" class="tab-section active">
       <div class="sales-layout">
-        <!-- Left: Voice Bar + Product Picker -->
+        <!-- Left: Voice Bar + Search Bar with Down-Arrow + Expandable Product Grid -->
         <div>
           <div class="voice-box">
             <div class="voice-row">
@@ -573,20 +617,15 @@
           <div class="search-row">
             <div class="search-input-wrap">
               <span class="search-icon">🔍</span>
-              <input id="sale-search" type="text" class="input" onkeydown="if(event.key==='Enter'){event.preventDefault();renderSaleProducts();}" data-i18n-ph="search_products" placeholder="Search products..." />
+              <input id="sale-search" type="text" class="input has-arrow" onfocus="closeSaleGridIfOpen()" onclick="closeSaleGridIfOpen()" oninput="onSaleSearchInput()" onkeydown="if(event.key==='Enter'){event.preventDefault();openAndRenderSaleGrid();}" data-i18n-ph="search_products" placeholder="Search products..." />
+              <button type="button" id="sale-arrow-btn" class="search-arrow-btn" onclick="toggleSaleGrid()" title="Show/Hide Products" aria-label="Toggle products">▾</button>
             </div>
-            <button type="button" class="btn btn-primary" onclick="renderSaleProducts()" data-i18n="search_btn">Search</button>
+            <button type="button" class="btn btn-primary" onclick="openAndRenderSaleGrid()" data-i18n="search_btn">Search</button>
           </div>
 
-          <div class="product-picker-card">
-            <label for="sale-product-select" class="form-label" data-i18n="products_dropdown_label">Products</label>
-            <div class="picker-row">
-              <select id="sale-product-select" class="select" onchange="onSelectSaleProduct(this)">
-                <option value="">-- Products --</option>
-              </select>
-              <button type="button" class="btn btn-primary" onclick="addSelectedProductToCart()" data-i18n="add">Add</button>
-            </div>
-            <p id="sale-search-count" style="font-size:11px;color:var(--text-muted);"></p>
+          <div id="sale-grid-panel" class="sale-grid-panel">
+            <div id="sale-cat-chips" class="cat-chips"></div>
+            <div id="sale-products-grid" class="products-grid"></div>
           </div>
         </div>
 
@@ -597,7 +636,7 @@
               <h2 style="font-size:16px;font-weight:900;" data-i18n="current_bill">Current Bill</h2>
               <p style="font-size:11px;color:var(--text-muted);" id="cart-item-count">0 items</p>
             </div>
-            <button class="btn btn-sm btn-danger-soft" onclick="clearCart()" data-i18n="clear">Clear</button>
+            <button type="button" class="btn btn-sm btn-danger-soft" onclick="clearCart()" data-i18n="clear">Clear</button>
           </div>
 
           <div id="cart-items" class="cart-items"></div>
@@ -629,7 +668,7 @@
             </div>
           </div>
 
-          <button id="complete-sale-btn" class="btn btn-primary btn-full" style="padding:13px;font-size:15px;" onclick="completeSale()" data-i18n="complete_sale">
+          <button type="button" id="complete-sale-btn" class="btn btn-primary btn-full" style="padding:13px;font-size:15px;" onclick="completeSale()" data-i18n="complete_sale">
             ✅ Complete Sale & Generate Bill
           </button>
         </div>
@@ -644,16 +683,21 @@
           <p style="font-size:12px;color:var(--text-muted);" data-i18n="inv_sub">Manage stock, prices, and Telugu names</p>
         </div>
         <div class="toolbar-actions">
-          <button class="btn btn-whatsapp btn-sm" onclick="openShareModal()" data-i18n="share_catalog">📤 Share Catalog</button>
-          <button class="btn btn-outline btn-sm" onclick="openBackupModal()" data-i18n="backup_restore">💾 Backup / Restore</button>
-          <button class="btn btn-primary btn-sm" onclick="openProductModal()" data-i18n="add_product">+ Add Product</button>
+          <button type="button" class="btn btn-whatsapp btn-sm" onclick="openShareModal()" data-i18n="share_catalog">📤 Share Catalog</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="openBackupModal()" data-i18n="backup_restore">💾 Backup / Restore</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="openCategoriesModal()" data-i18n="manage_categories">+ Manage Categories</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="openProductModal()" data-i18n="add_product">+ Add Product</button>
         </div>
       </div>
 
       <div class="search-row">
-        <span class="search-icon">🔍</span>
-        <input id="inv-search" type="text" class="input" oninput="renderInventory()" data-i18n-ph="search_products" placeholder="Search products..." />
+        <div class="search-input-wrap">
+          <span class="search-icon">🔍</span>
+          <input id="inv-search" type="text" class="input" oninput="renderInventory()" data-i18n-ph="search_products" placeholder="Search products..." />
+        </div>
       </div>
+
+      <div id="inv-cat-chips" class="cat-chips"></div>
 
       <div id="inventory-list" class="item-list"></div>
     </section>
@@ -696,7 +740,7 @@
           <h2 data-i18n="khata_title">Khatas (Credit Ledger)</h2>
           <p style="font-size:12px;color:var(--text-muted);" data-i18n="khata_sub">Track customer dues, receive payments & send WhatsApp reminders</p>
         </div>
-        <button class="btn btn-primary btn-sm" onclick="openCustomerModal()" data-i18n="add_customer">+ Add Customer</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="openCustomerModal()" data-i18n="add_customer">+ Add Customer</button>
       </div>
 
       <div class="stats-grid three-col">
@@ -715,8 +759,10 @@
       </div>
 
       <div class="search-row">
-        <span class="search-icon">🔍</span>
-        <input id="khata-search" type="text" class="input" oninput="renderKhatas()" data-i18n-ph="search_customers" placeholder="Search customer by name or phone..." />
+        <div class="search-input-wrap">
+          <span class="search-icon">🔍</span>
+          <input id="khata-search" type="text" class="input" oninput="renderKhatas()" data-i18n-ph="search_customers" placeholder="Search customer by name or phone..." />
+        </div>
       </div>
 
       <div id="khata-grid" class="khata-grid"></div>
@@ -728,7 +774,7 @@
     <div class="modal">
       <div class="modal-head no-print">
         <h3 data-i18n="receipt_title">Bill Receipt</h3>
-        <button class="modal-close" onclick="closeModal('receipt-modal')">✕</button>
+        <button type="button" class="modal-close" onclick="closeModal('receipt-modal')">✕</button>
       </div>
       <div class="modal-body">
         <div id="receipt-print-area" class="receipt-box">
@@ -756,10 +802,11 @@
         </div>
       </div>
       <div class="modal-foot no-print">
-        <button class="btn btn-outline btn-sm" onclick="window.print()" data-i18n="print_bill">🖨️ Print</button>
-        <button class="btn btn-soft btn-sm" onclick="copyReceiptText()" data-i18n="copy_bill">📋 Copy</button>
-        <button class="btn btn-whatsapp btn-sm" onclick="shareReceiptWhatsApp()" data-i18n="whatsapp">💬 WhatsApp</button>
-        <button class="btn btn-primary btn-sm" onclick="closeModal('receipt-modal')" data-i18n="done">Done</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="printReceipt()" data-i18n="print_bill">🖨️ Print</button>
+        <button type="button" class="btn btn-soft btn-sm" onclick="downloadReceiptImage()" data-i18n="save_img">🖼️ Save Image</button>
+        <button type="button" class="btn btn-soft btn-sm" onclick="copyReceiptText()" data-i18n="copy_bill">📋 Copy</button>
+        <button type="button" class="btn btn-whatsapp btn-sm" onclick="shareReceiptWhatsApp()" data-i18n="whatsapp">💬 WhatsApp</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="closeModal('receipt-modal')" data-i18n="done">Done</button>
       </div>
     </div>
   </div>
@@ -769,7 +816,7 @@
     <div class="modal">
       <div class="modal-head">
         <h3 id="prod-modal-title" data-i18n="add_product">+ Add Product</h3>
-        <button class="modal-close" onclick="closeModal('product-modal')">✕</button>
+        <button type="button" class="modal-close" onclick="closeModal('product-modal')">✕</button>
       </div>
       <form onsubmit="event.preventDefault();saveProductForm();" class="modal-body">
         <input type="hidden" id="prod-id" />
@@ -780,6 +827,14 @@
         <div class="form-group">
           <label class="form-label" data-i18n="prod_name_te">Product Name (Telugu / తెలుగు)</label>
           <input id="prod-te" type="text" class="input" placeholder="ఉదా: బియ్యం" />
+        </div>
+        <div class="form-group">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <label class="form-label" data-i18n="category_label">Category</label>
+            <button type="button" style="font-size:11px;font-weight:800;color:var(--primary-dark);" onclick="toggleInlineCategoryInput()" data-i18n="quick_new_cat">+ New Category</button>
+          </div>
+          <select id="prod-cat" class="select"></select>
+          <input id="prod-cat-new" type="text" class="input" style="display:none;margin-top:4px;" data-i18n-ph="new_cat_ph" placeholder="Type new category name..." />
         </div>
         <div class="form-row">
           <div class="form-group">
@@ -811,12 +866,32 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL: MANAGE CATEGORIES ==================== -->
+  <div id="categories-modal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 data-i18n="manage_cat_title">Manage Categories</h3>
+        <button type="button" class="modal-close" onclick="closeModal('categories-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <form onsubmit="event.preventDefault();addCategoryFromModal();" style="display:flex;gap:8px;">
+          <input id="new-cat-input" type="text" class="input" data-i18n-ph="new_cat_ph" placeholder="e.g. Snacks, Beverages..." required />
+          <button type="submit" class="btn btn-primary" data-i18n="add">Add</button>
+        </form>
+        <div id="categories-list" class="item-list" style="max-height:280px;overflow-y:auto;"></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('categories-modal')" data-i18n="close">Close</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== MODAL: ADD CUSTOMER ==================== -->
   <div id="customer-modal" class="modal-backdrop">
     <div class="modal">
       <div class="modal-head">
         <h3 data-i18n="add_customer">+ Add Customer</h3>
-        <button class="modal-close" onclick="closeModal('customer-modal')">✕</button>
+        <button type="button" class="modal-close" onclick="closeModal('customer-modal')">✕</button>
       </div>
       <form onsubmit="event.preventDefault();saveCustomerForm();" class="modal-body">
         <div class="form-group">
@@ -844,7 +919,7 @@
     <div class="modal">
       <div id="tx-modal-head" class="modal-head">
         <h3 id="tx-modal-title">Receive Payment</h3>
-        <button class="modal-close" onclick="closeModal('tx-modal')">✕</button>
+        <button type="button" class="modal-close" onclick="closeModal('tx-modal')">✕</button>
       </div>
       <form onsubmit="event.preventDefault();saveTxForm();" class="modal-body">
         <input type="hidden" id="tx-cust-id" />
@@ -877,7 +952,7 @@
           <h3 id="ledger-name">Customer Ledger</h3>
           <p id="ledger-phone" style="font-size:11px;color:#a7f3d0;"></p>
         </div>
-        <button class="modal-close" onclick="closeModal('ledger-modal')">✕</button>
+        <button type="button" class="modal-close" onclick="closeModal('ledger-modal')">✕</button>
       </div>
       <div class="modal-body">
         <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;border-bottom:1px solid var(--border);">
@@ -887,8 +962,8 @@
         <div id="ledger-list" class="item-list" style="max-height:300px;overflow-y:auto;"></div>
       </div>
       <div class="modal-foot" style="justify-content:space-between;">
-        <button id="ledger-del-cust-btn" class="btn btn-danger-soft btn-sm" data-i18n="delete_customer">🗑️ Delete Customer</button>
-        <button class="btn btn-outline btn-sm" onclick="closeModal('ledger-modal')" data-i18n="close">Close</button>
+        <button type="button" id="ledger-del-cust-btn" class="btn btn-danger-soft btn-sm" data-i18n="delete_customer">🗑️ Delete Customer</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('ledger-modal')" data-i18n="close">Close</button>
       </div>
     </div>
   </div>
@@ -898,7 +973,7 @@
     <div class="modal">
       <div class="modal-head">
         <h3 data-i18n="share_modal_title">Share App & Catalog</h3>
-        <button class="modal-close" onclick="closeModal('share-modal')">✕</button>
+        <button type="button" class="modal-close" onclick="closeModal('share-modal')">✕</button>
       </div>
       <div class="modal-body">
         <p style="font-size:13px;color:var(--text-muted);" data-i18n="share_desc">
@@ -908,11 +983,11 @@
           <label class="form-label" data-i18n="share_link_label">Shareable Link (includes current products)</label>
           <textarea id="share-link-input" class="input" rows="3" readonly style="font-size:12px;word-break:break-all;"></textarea>
         </div>
-        <button class="btn btn-whatsapp btn-full" onclick="shareAppWhatsApp()" data-i18n="share_via_wa">💬 Share on WhatsApp</button>
-        <button class="btn btn-soft btn-full" onclick="copyShareLink()" data-i18n="copy_link">📋 Copy Link</button>
+        <button type="button" class="btn btn-whatsapp btn-full" onclick="shareAppWhatsApp()" data-i18n="share_via_wa">💬 Share on WhatsApp</button>
+        <button type="button" class="btn btn-soft btn-full" onclick="copyShareLink()" data-i18n="copy_link">📋 Copy Link</button>
       </div>
       <div class="modal-foot">
-        <button class="btn btn-outline btn-sm" onclick="closeModal('share-modal')" data-i18n="close">Close</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('share-modal')" data-i18n="close">Close</button>
       </div>
     </div>
   </div>
@@ -922,13 +997,13 @@
     <div class="modal">
       <div class="modal-head">
         <h3 data-i18n="backup_modal_title">Backup & Restore (All Data)</h3>
-        <button class="modal-close" onclick="closeModal('backup-modal')">✕</button>
+        <button type="button" class="modal-close" onclick="closeModal('backup-modal')">✕</button>
       </div>
       <div class="modal-body">
         <p style="font-size:13px;color:var(--text-muted);" data-i18n="backup_desc">
-          Export a single JSON file containing ALL your products, sales history, khatas (ledgers), and settings. Use Import to restore on any phone.
+          Export a single JSON file containing ALL your products, categories, sales history, khatas (ledgers), and settings. Use Import to restore on any phone.
         </p>
-        <button class="btn btn-primary btn-full" onclick="exportFullBackup()" data-i18n="export_backup">⬇️ Export Full Backup (.json)</button>
+        <button type="button" class="btn btn-primary btn-full" onclick="exportFullBackup()" data-i18n="export_backup">⬇️ Export Full Backup (.json)</button>
 
         <label class="btn btn-soft btn-full" style="cursor:pointer;">
           <span data-i18n="import_backup">⬆️ Import Backup (.json)</span>
@@ -937,11 +1012,11 @@
 
         <div style="border-top:1px dashed var(--border);padding-top:12px;margin-top:4px;">
           <p style="font-size:11px;font-weight:700;color:var(--danger);margin-bottom:6px;" data-i18n="danger_zone">Danger Zone</p>
-          <button class="btn btn-danger-soft btn-full btn-sm" onclick="resetAppToDefault()" data-i18n="reset_app">⚠️ Reset App to Default Sample Data</button>
+          <button type="button" class="btn btn-danger-soft btn-full btn-sm" onclick="resetAppToDefault()" data-i18n="reset_app">⚠️ Reset App to Default Sample Data</button>
         </div>
       </div>
       <div class="modal-foot">
-        <button class="btn btn-outline btn-sm" onclick="closeModal('backup-modal')" data-i18n="close">Close</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('backup-modal')" data-i18n="close">Close</button>
       </div>
     </div>
   </div>
@@ -953,24 +1028,33 @@
     // ==================== STORAGE KEYS & DEFAULT DATA ====================
     const KEYS = {
       products: 'sk_products_v1',
+      categories: 'sk_categories_v1',
       sales: 'sk_sales_v1',
       customers: 'sk_customers_v1',
       lang: 'sk_lang_v1'
     };
 
+    const DEFAULT_CATEGORIES = [
+      'Grains & Dal',
+      'Oils & Spices',
+      'Daily Needs',
+      'Personal Care',
+      'Snacks & Beverages'
+    ];
+
     const DEFAULT_PRODUCTS = [
-      { id: 'p1', en: 'Rice (Sona Masoori)', te: 'బియ్యం', unit: 'kg', price: 58, stock: 50 },
-      { id: 'p2', en: 'Toor Dal', te: 'కందిపప్పు', unit: 'kg', price: 155, stock: 25 },
-      { id: 'p3', en: 'Sunflower Oil', te: 'నూనె', unit: 'L', price: 145, stock: 20 },
-      { id: 'p4', en: 'Sugar', te: 'చక్కెర', unit: 'kg', price: 44, stock: 30 },
-      { id: 'p5', en: 'Salt', te: 'ఉప్పు', unit: 'pkt', price: 28, stock: 40 },
-      { id: 'p6', en: 'Wheat Flour (Atta)', te: 'గోధుమ పిండి', unit: 'kg', price: 48, stock: 18 },
-      { id: 'p7', en: 'Tea Powder', te: 'టీ పొడి', unit: 'pkt', price: 120, stock: 12 },
-      { id: 'p8', en: 'Milk', te: 'పాలు', unit: 'pkt', price: 28, stock: 15 },
-      { id: 'p9', en: 'Bath Soap', te: 'సబ్బు', unit: 'pc', price: 35, stock: 24 },
-      { id: 'p10', en: 'Chilli Powder', te: 'కారం', unit: 'pkt', price: 95, stock: 4 },
-      { id: 'p11', en: 'Turmeric Powder', te: 'పసుపు', unit: 'pkt', price: 55, stock: 14 },
-      { id: 'p12', en: 'Eggs', te: 'గుడ్లు', unit: 'pc', price: 7, stock: 60 }
+      { id: 'p1', en: 'Rice (Sona Masoori)', te: 'బియ్యం', category: 'Grains & Dal', unit: 'kg', price: 58, stock: 50 },
+      { id: 'p2', en: 'Toor Dal', te: 'కందిపప్పు', category: 'Grains & Dal', unit: 'kg', price: 155, stock: 25 },
+      { id: 'p3', en: 'Sunflower Oil', te: 'నూనె', category: 'Oils & Spices', unit: 'L', price: 145, stock: 20 },
+      { id: 'p4', en: 'Sugar', te: 'చక్కెర', category: 'Daily Needs', unit: 'kg', price: 44, stock: 30 },
+      { id: 'p5', en: 'Salt', te: 'ఉప్పు', category: 'Oils & Spices', unit: 'pkt', price: 28, stock: 40 },
+      { id: 'p6', en: 'Wheat Flour (Atta)', te: 'గోధుమ పిండి', category: 'Grains & Dal', unit: 'kg', price: 48, stock: 18 },
+      { id: 'p7', en: 'Tea Powder', te: 'టీ పొడి', category: 'Snacks & Beverages', unit: 'pkt', price: 120, stock: 12 },
+      { id: 'p8', en: 'Milk', te: 'పాలు', category: 'Daily Needs', unit: 'pkt', price: 28, stock: 15 },
+      { id: 'p9', en: 'Bath Soap', te: 'సబ్బు', category: 'Personal Care', unit: 'pc', price: 35, stock: 24 },
+      { id: 'p10', en: 'Chilli Powder', te: 'కారం', category: 'Oils & Spices', unit: 'pkt', price: 95, stock: 4 },
+      { id: 'p11', en: 'Turmeric Powder', te: 'పసుపు', category: 'Oils & Spices', unit: 'pkt', price: 55, stock: 14 },
+      { id: 'p12', en: 'Eggs', te: 'గుడ్లు', category: 'Daily Needs', unit: 'pc', price: 7, stock: 60 }
     ];
 
     // ==================== BILINGUAL DICTIONARY ====================
@@ -991,8 +1075,6 @@
         voice_hint: 'Try: "2 kg rice, 1 litre oil" or custom price: "Soap 30 rupees"',
         search_products: 'Search products...',
         search_btn: 'Search',
-        products_dropdown_label: 'Products',
-        select_product_ph: '-- Select Product --',
         current_bill: 'Current Bill',
         clear: 'Clear',
         grand_total: 'Grand Total',
@@ -1009,6 +1091,12 @@
         share_catalog: '📤 Share Catalog',
         backup_restore: '💾 Backup / Restore',
         add_product: '+ Add Product',
+        manage_categories: '+ Manage Categories',
+        manage_cat_title: 'Manage Categories',
+        category_label: 'Category',
+        quick_new_cat: '+ New Category',
+        new_cat_ph: 'Type new category name...',
+        cat_all: 'All',
         hist_title: 'Sales History',
         hist_sub: 'Daily summary and past bills',
         stat_today_sales: "Today's Sales",
@@ -1028,6 +1116,7 @@
         col_total: 'Total',
         thank_you: 'Thank you! Visit again 🙏',
         print_bill: '🖨️ Print',
+        save_img: '🖼️ Save Image',
         copy_bill: '📋 Copy',
         whatsapp: '💬 WhatsApp',
         done: 'Done',
@@ -1052,12 +1141,12 @@
         share_via_wa: '💬 Share on WhatsApp',
         copy_link: '📋 Copy Link',
         backup_modal_title: 'Backup & Restore (All Data)',
-        backup_desc: 'Export a single JSON file containing ALL your products, sales history, khatas (ledgers), and settings. Use Import to restore on any phone.',
+        backup_desc: 'Export a single JSON file containing ALL your products, categories, sales history, khatas (ledgers), and settings. Use Import to restore on any phone.',
         export_backup: '⬇️ Export Full Backup (.json)',
         import_backup: '⬆️ Import Backup (.json)',
         danger_zone: 'Danger Zone',
         reset_app: '⚠️ Reset App to Default Sample Data',
-        empty_cart: 'Cart is empty. Tap a product or use Voice.',
+        empty_cart: 'Cart is empty. Tap the down arrow (▾) or use Voice.',
         custom_badge: 'Custom',
         low_stock: 'Low',
         stock_lbl: 'Stock',
@@ -1095,8 +1184,6 @@
         voice_hint: 'ఉదా: "2 కేజీల బియ్యం" లేదా ధరతో: "సబ్బు 30 రూపాయలు"',
         search_products: 'సరుకులు వెతకండి...',
         search_btn: 'వెతకండి',
-        products_dropdown_label: 'సరుకులు (Products)',
-        select_product_ph: '-- సరుకు ఎంచుకోండి --',
         current_bill: 'ప్రస్తుత బిల్లు',
         clear: 'క్లియర్',
         grand_total: 'మొత్తం బిల్లు',
@@ -1113,6 +1200,12 @@
         share_catalog: '📤 జాబితా షేర్',
         backup_restore: '💾 బ్యాకప్ / రీస్టోర్',
         add_product: '+ కొత్త సరుకు',
+        manage_categories: '+ కేటగిరీలు',
+        manage_cat_title: 'కేటగిరీలు నిర్వహించండి',
+        category_label: 'కేటగిరీ (Category)',
+        quick_new_cat: '+ కొత్త కేటగిరీ',
+        new_cat_ph: 'కొత్త కేటగిరీ పేరు రాయండి...',
+        cat_all: 'అన్నీ',
         hist_title: 'అమ్మకాల చరిత్ర',
         hist_sub: 'రోజువారీ సారాంశం మరియు పాత బిల్లులు',
         stat_today_sales: 'ఈరోజు అమ్మకాలు',
@@ -1132,6 +1225,7 @@
         col_total: 'మొత్తం',
         thank_you: 'ధన్యవాదాలు! మళ్ళీ రండి 🙏',
         print_bill: '🖨️ ప్రింట్',
+        save_img: '🖼️ చిత్రం సేవ్',
         copy_bill: '📋 కాపీ',
         whatsapp: '💬 వాట్సాప్',
         done: 'పూర్తి',
@@ -1156,12 +1250,12 @@
         share_via_wa: '💬 వాట్సాప్‌లో షేర్ చేయండి',
         copy_link: '📋 లింక్ కాపీ చేయి',
         backup_modal_title: 'పూర్తి బ్యాకప్ & రీస్టోర్',
-        backup_desc: 'మీ సరుకులు, బిల్లులు, ఖాతాలన్నింటినీ ఒకే JSON ఫైల్‌లో సేవ్ చేయండి లేదా రీస్టోర్ చేయండి.',
+        backup_desc: 'మీ సరుకులు, కేటగిరీలు, బిల్లులు, ఖాతాలన్నింటినీ ఒకే JSON ఫైల్‌లో సేవ్ చేయండి లేదా రీస్టోర్ చేయండి.',
         export_backup: '⬇️ పూర్తి బ్యాకప్ డౌన్‌లోడ్ (.json)',
         import_backup: '⬆️ బ్యాకప్ ఇంపోర్ట్ (.json)',
         danger_zone: 'డేంజర్ జోన్',
         reset_app: '⚠️ యాప్‌ను డిఫాల్ట్ డేటాకు రీసెట్ చేయి',
-        empty_cart: 'బిల్లు ఖాళీగా ఉంది. సరుకును ఎంచుకోండి లేదా మైక్ వాడండి.',
+        empty_cart: 'బిల్లు ఖాళీగా ఉంది. డౌన్ యారో (▾) నొక్కండి లేదా మైక్ వాడండి.',
         custom_badge: 'కస్టమ్',
         low_stock: 'తక్కువ',
         stock_lbl: 'స్టాక్',
@@ -1185,7 +1279,6 @@
       }
     };
 
-    // Word-to-number helpers for English & Telugu voice billing
     const WORD_NUMS = {
       'half': 0.5, 'quarter': 0.25, 'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5,
       'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10,
@@ -1196,6 +1289,7 @@
     // ==================== APP STATE ====================
     let lang = 'en';
     let products = [];
+    let categories = [];
     let sales = [];
     let customers = [];
     let cart = [];
@@ -1203,6 +1297,9 @@
     let activeReceipt = null;
     let recognition = null;
     let isListening = false;
+    let isSaleGridOpen = false;
+    let activeSaleCat = 'ALL';
+    let activeInvCat = 'ALL';
 
     // ==================== HELPERS ====================
     const fmt = n => '₹' + (Number(n) || 0).toFixed(2);
@@ -1211,6 +1308,7 @@
 
     function showToast(msg, type = 'success') {
       const wrap = document.getElementById('toast-wrap');
+      if (!wrap) return;
       const el = document.createElement('div');
       el.className = 'toast ' + type;
       el.textContent = msg;
@@ -1218,8 +1316,15 @@
       setTimeout(() => el.remove(), 2600);
     }
 
-    function openModal(id) { document.getElementById(id).classList.add('open'); }
-    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('open');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('open');
+    }
 
     function copyText(str) {
       const ta = document.createElement('textarea');
@@ -1244,18 +1349,22 @@
         if (l === 'en' || l === 'te') lang = l;
         const p = JSON.parse(localStorage.getItem(KEYS.products) || 'null');
         products = Array.isArray(p) && p.length ? p : [...DEFAULT_PRODUCTS];
+        const cat = JSON.parse(localStorage.getItem(KEYS.categories) || 'null');
+        categories = Array.isArray(cat) && cat.length ? cat : [...DEFAULT_CATEGORIES];
         const s = JSON.parse(localStorage.getItem(KEYS.sales) || 'null');
         sales = Array.isArray(s) ? s : [];
         const c = JSON.parse(localStorage.getItem(KEYS.customers) || 'null');
         customers = Array.isArray(c) ? c : [];
       } catch (e) {
         products = [...DEFAULT_PRODUCTS];
+        categories = [...DEFAULT_CATEGORIES];
         sales = [];
         customers = [];
       }
     }
 
     function saveProducts() { try { localStorage.setItem(KEYS.products, JSON.stringify(products)); } catch (e) {} }
+    function saveCategories() { try { localStorage.setItem(KEYS.categories, JSON.stringify(categories)); } catch (e) {} }
     function saveSales() { try { localStorage.setItem(KEYS.sales, JSON.stringify(sales)); } catch (e) {} }
     function saveCustomers() { try { localStorage.setItem(KEYS.customers, JSON.stringify(customers)); } catch (e) {} }
 
@@ -1273,12 +1382,14 @@
           products = decoded;
           saveProducts();
           const banner = document.getElementById('url-banner');
-          document.getElementById('url-banner-text').textContent =
-            lang === 'te'
-              ? `షేర్ చేసిన లింక్ నుండి ${products.length} సరుకులు లోడ్ చేయబడ్డాయి!`
-              : `Loaded ${products.length} products from shared link!`;
-          banner.style.display = 'flex';
-          // Clean URL without reloading
+          const txt = document.getElementById('url-banner-text');
+          if (banner && txt) {
+            txt.textContent =
+              lang === 'te'
+                ? `షేర్ చేసిన లింక్ నుండి ${products.length} సరుకులు లోడ్ చేయబడ్డాయి!`
+                : `Loaded ${products.length} products from shared link!`;
+            banner.style.display = 'flex';
+          }
           window.history.replaceState({}, document.title, window.location.pathname);
         }
       } catch (e) {
@@ -1287,7 +1398,7 @@
     }
 
     function buildShareUrl() {
-      const compact = products.map(p => ({ id: p.id, en: p.en, te: p.te, unit: p.unit, price: p.price, stock: p.stock }));
+      const compact = products.map(p => ({ id: p.id, en: p.en, te: p.te, category: p.category || '', unit: p.unit, price: p.price, stock: p.stock }));
       const encoded = encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(compact)))));
       const base = window.location.href.split('?')[0].split('#')[0];
       return `${base}#catalog=${encoded}`;
@@ -1307,7 +1418,7 @@
       const msg = lang === 'te'
         ? `శంకరయ్య కిరాణం - తాజా సరుకులు మరియు ధరల జాబితా:\n${url}`
         : `Shankaraiah Kiranam - Open this link to load our latest products & prices:\n${url}`;
-      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+      openWhatsApp('', msg, 'Share Catalog');
     }
 
     // ==================== LANGUAGE & NAVIGATION ====================
@@ -1320,7 +1431,8 @@
 
     function applyLanguage() {
       const dict = I18N[lang];
-      document.getElementById('lang-toggle-btn').textContent = lang === 'en' ? 'తెలుగు' : 'EN';
+      const langBtn = document.getElementById('lang-toggle-btn');
+      if (langBtn) langBtn.textContent = lang === 'en' ? 'తెలుగు' : 'EN';
       document.querySelectorAll('[data-i18n]').forEach(el => {
         const k = el.getAttribute('data-i18n');
         if (dict[k]) el.textContent = dict[k];
@@ -1334,8 +1446,10 @@
     function switchTab(tab) {
       document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById('tab-' + tab).classList.add('active');
-      document.querySelector(`.nav-btn[data-tab="${tab}"]`).classList.add('active');
+      const target = document.getElementById('tab-' + tab);
+      const btn = document.querySelector(`.nav-btn[data-tab="${tab}"]`);
+      if (target) target.classList.add('active');
+      if (btn) btn.classList.add('active');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -1376,7 +1490,13 @@
 
       recognition.onerror = (e) => {
         status.style.display = 'block';
-        status.textContent = 'Mic error: ' + e.error;
+        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+          status.textContent = lang === 'te'
+            ? 'మైక్ అనుమతి బ్లాక్ చేయబడింది. Chrome → Site Settings → Microphone → Allow చేయండి.'
+            : 'Mic blocked (not-allowed). In Chrome, tap the lock/tune icon → Permissions → Microphone → Allow, then reload.';
+        } else {
+          status.textContent = 'Mic error: ' + e.error;
+        }
       };
 
       recognition.onend = () => {
@@ -1410,7 +1530,6 @@
       let addedCount = 0;
 
       parts.forEach(part => {
-        // 1) Try matching an existing inventory product
         const low = part.toLowerCase();
         const matched = products.find(p => {
           const enWords = p.en.toLowerCase().split(/[\s()]+/).filter(w => w.length > 2);
@@ -1419,7 +1538,6 @@
           return enMatch || teMatch;
         });
 
-        // Extract price if mentioned (e.g., "soap 30 rupees", "2 chocolates 10 rs", "సబ్బు 30 రూపాయలు")
         const priceMatch = part.match(/(?:₹|rs\.?|rupees?|రూపాయలు|రూ\.?)\s*(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s*(?:₹|rs\.?|rupees?|రూపాయలు|రూ\.?)/i);
 
         if (matched && !priceMatch) {
@@ -1430,7 +1548,6 @@
           return;
         }
 
-        // 2) Custom / unlisted item WITH price
         if (priceMatch) {
           const price = parseFloat(priceMatch[1] || priceMatch[2]);
           let withoutPrice = part.replace(priceMatch[0], '').trim();
@@ -1448,7 +1565,6 @@
           return;
         }
 
-        // 3) Fallback: "<name> <number>" treated as custom item with price
         const tailPrice = part.match(/^(.+?)\s+(\d+(?:\.\d+)?)$/);
         if (tailPrice && !matched) {
           let namePart = tailPrice[1].trim();
@@ -1474,46 +1590,112 @@
     }
 
     // ==================== CART & SALES ====================
+    function onSaleSearchInput() {
+      const q = (document.getElementById('sale-search').value || '').trim();
+      const panel = document.getElementById('sale-grid-panel');
+      const arrow = document.getElementById('sale-arrow-btn');
+      if (q.length > 0) {
+        isSaleGridOpen = true;
+        if (panel) panel.classList.add('open');
+        if (arrow) arrow.classList.add('open');
+      } else {
+        isSaleGridOpen = false;
+        if (panel) panel.classList.remove('open');
+        if (arrow) arrow.classList.remove('open');
+      }
+      renderSaleProducts();
+    }
+
+    function toggleSaleGrid() {
+      isSaleGridOpen = !isSaleGridOpen;
+      const panel = document.getElementById('sale-grid-panel');
+      const arrow = document.getElementById('sale-arrow-btn');
+      if (panel) panel.classList.toggle('open', isSaleGridOpen);
+      if (arrow) arrow.classList.toggle('open', isSaleGridOpen);
+      if (isSaleGridOpen) renderSaleProducts();
+    }
+
+    function openAndRenderSaleGrid() {
+      isSaleGridOpen = true;
+      const panel = document.getElementById('sale-grid-panel');
+      const arrow = document.getElementById('sale-arrow-btn');
+      if (panel) panel.classList.add('open');
+      if (arrow) arrow.classList.add('open');
+      renderSaleProducts();
+    }
+
+    function closeSaleGrid() {
+      isSaleGridOpen = false;
+      const panel = document.getElementById('sale-grid-panel');
+      const arrow = document.getElementById('sale-arrow-btn');
+      if (panel) panel.classList.remove('open');
+      if (arrow) arrow.classList.remove('open');
+    }
+
+    function closeSaleGridIfOpen() {
+      if (isSaleGridOpen) {
+        closeSaleGrid();
+      }
+    }
+
+    function selectSaleProduct(productId) {
+      addToCart(productId, 1);
+      // Clear search and automatically close the product grid after selection
+      const searchEl = document.getElementById('sale-search');
+      if (searchEl) searchEl.value = '';
+      closeSaleGrid();
+    }
+
+    function setSaleCategory(cat) {
+      activeSaleCat = cat;
+      renderSaleProducts();
+    }
+
+    function renderSaleCategoryChips() {
+      const wrap = document.getElementById('sale-cat-chips');
+      if (!wrap) return;
+      const allCats = ['ALL', ...categories];
+      wrap.innerHTML = allCats.map(c => {
+        const label = c === 'ALL' ? I18N[lang].cat_all : c;
+        const cls = activeSaleCat === c ? 'cat-chip active' : 'cat-chip';
+        return `<button type="button" class="${cls}" onclick="setSaleCategory('${esc(c).replace(/'/g, "\\'")}')">${esc(label)}</button>`;
+      }).join('');
+    }
+
     function renderSaleProducts() {
-      const sel = document.getElementById('sale-product-select');
-      const countEl = document.getElementById('sale-search-count');
+      renderSaleCategoryChips();
+      const grid = document.getElementById('sale-products-grid');
+      if (!grid) return;
       const q = (document.getElementById('sale-search').value || '').trim().toLowerCase();
-      const filtered = products.filter(p =>
-        !q || p.en.toLowerCase().includes(q) || (p.te || '').toLowerCase().includes(q)
-      );
+      const filtered = products.filter(p => {
+        const matchQ = !q ||
+          (p.en || '').toLowerCase().includes(q) ||
+          (p.te || '').toLowerCase().includes(q) ||
+          (p.category || '').toLowerCase().includes(q);
+        const matchCat = activeSaleCat === 'ALL' || (p.category || '') === activeSaleCat;
+        return matchQ && matchCat;
+      });
 
       if (filtered.length === 0) {
-        sel.innerHTML = `<option value="">${lang === 'te' ? 'సరుకులు దొరకలేదు' : 'No matching products'}</option>`;
-        countEl.textContent = lang === 'te' ? '0 సరుకులు దొరికాయి' : '0 products found';
+        grid.innerHTML = `<div class="card empty-state" style="grid-column:1/-1;">${lang === 'te' ? 'సరుకులు దొరకలేదు' : 'No matching products'}</div>`;
         return;
       }
 
-      sel.innerHTML =
-        `<option value="">${I18N[lang].select_product_ph}</option>` +
-        filtered.map(p => {
-          const lowTag = p.stock <= 5 ? (lang === 'te' ? ' [తక్కువ]' : ' [Low]') : '';
-          return `<option value="${p.id}">${esc(pName(p))} — ₹${Number(p.price).toFixed(0)}/${esc(p.unit)} (${p.stock} ${esc(p.unit)})${lowTag}</option>`;
-        }).join('');
-
-      countEl.textContent = lang === 'te'
-        ? `${filtered.length} సరుకు(లు) అందుబాటులో ఉన్నాయి`
-        : `${filtered.length} product(s) available`;
-    }
-
-    function addSelectedProductToCart() {
-      const sel = document.getElementById('sale-product-select');
-      if (!sel.value) {
-        showToast(lang === 'te' ? 'దయచేసి ఒక సరుకు ఎంచుకోండి' : 'Please select a product', 'error');
-        return;
-      }
-      addToCart(sel.value, 1);
-      sel.value = '';
-    }
-
-    function onSelectSaleProduct(sel) {
-      // Optional: keep selected until user clicks "Add".
-      // To auto-add immediately on select, uncomment the line below:
-      // addSelectedProductToCart();
+      grid.innerHTML = filtered.map(p => {
+        const isLow = p.stock <= 5;
+        return `
+          <div class="prod-card ${isLow ? 'low-stock' : ''}" onclick="selectSaleProduct('${p.id}')">
+            <div>
+              <div class="prod-name">${esc(pName(p))}</div>
+              <div class="prod-sub">${esc(lang === 'te' ? p.en : (p.te || ''))}</div>
+            </div>
+            <div class="prod-bottom">
+              <span class="prod-price">₹${Number(p.price).toFixed(0)}<span style="font-size:11px;color:var(--text-muted);font-weight:600;">/${esc(p.unit)}</span></span>
+              <span class="badge ${isLow ? 'badge-red' : 'badge-green'}">${p.stock} ${esc(p.unit)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     function addToCart(productId, qty = 1) {
@@ -1532,10 +1714,12 @@
           unit: p.unit,
           price: Number(p.price),
           qty: Math.round(qty * 100) / 100,
+          manualPrice: null,
           isCustom: false
         });
       }
       renderCart();
+      showToast(`${pName(p)} added!`);
     }
 
     function addCustomToCart(name, qty, price) {
@@ -1607,7 +1791,6 @@
       if (!item) return;
       const oldUnit = item.unit;
       if (oldUnit === newUnit) return;
-      // Convert the displayed quantity so the value stays consistent
       if (oldUnit === 'kg' && newUnit === 'g') item.qty = Math.round(item.qty * 1000 * 100) / 100;
       else if (oldUnit === 'g' && newUnit === 'kg') item.qty = Math.round((item.qty / 1000) * 1000) / 1000;
       else if (oldUnit === 'L' && newUnit === 'ml') item.qty = Math.round(item.qty * 1000 * 100) / 100;
@@ -1639,6 +1822,7 @@
       const countEl = document.getElementById('cart-item-count');
       const totalEl = document.getElementById('cart-grand-total');
       const btn = document.getElementById('complete-sale-btn');
+      if (!wrap || !countEl || !totalEl || !btn) return;
 
       if (cart.length === 0) {
         wrap.innerHTML = `<div class="empty-state">${I18N[lang].empty_cart}</div>`;
@@ -1663,13 +1847,13 @@
               </div>
               <div style="font-size:11px;color:var(--text-muted);">₹${item.price.toFixed(2)} / ${esc(item.baseUnit || item.unit)}</div>
             </div>
-            <button style="color:var(--danger);font-weight:900;font-size:15px;" onclick="removeCartItem('${item.key}')">✕</button>
+            <button type="button" style="color:var(--danger);font-weight:900;font-size:15px;" onclick="removeCartItem('${item.key}')">✕</button>
           </div>
           <div class="cart-item-bottom">
             <div class="qty-ctrl">
-              <button class="qty-btn" onclick="stepCartQty('${item.key}', -0.5)">-</button>
+              <button type="button" class="qty-btn" onclick="stepCartQty('${item.key}', -0.5)">-</button>
               <input class="qty-input" type="number" step="any" min="0.001" value="${item.qty}" onchange="updateCartQty('${item.key}', this.value)" />
-              <button class="qty-btn" onclick="stepCartQty('${item.key}', 0.5)">+</button>
+              <button type="button" class="qty-btn" onclick="stepCartQty('${item.key}', 0.5)">+</button>
               ${getUnitOptions(item).length > 1
                 ? `<select class="unit-select" onchange="updateCartUnit('${item.key}', this.value)">
                      ${getUnitOptions(item).map(u => `<option value="${u}" ${u === item.unit ? 'selected' : ''}>${u === 'g' ? 'Grams (g)' : u === 'kg' ? 'KG' : u}</option>`).join('')}
@@ -1706,6 +1890,7 @@
 
     function populateCheckoutCustomers() {
       const sel = document.getElementById('checkout-cust-select');
+      if (!sel) return;
       const prev = sel.value;
       sel.innerHTML = `<option value="">-- ${I18N[lang].select_customer} --</option>` +
         customers.map(c => `<option value="${c.id}">${esc(c.name)}${c.phone ? ' (' + esc(c.phone) + ')' : ''}</option>`).join('');
@@ -1739,7 +1924,6 @@
         }
       }
 
-      // Deduct stock ONLY for non-custom inventory items
       cart.forEach(item => {
         if (!item.isCustom && item.productId) {
           const p = products.find(x => x.id === item.productId);
@@ -1752,7 +1936,9 @@
         id: 'BILL-' + String(Date.now()).slice(-6),
         dateIso: new Date().toISOString(),
         paymentMode: payMode,
+        customerId: cust ? cust.id : '',
         customerName: cust ? cust.name : '',
+        customerPhone: cust ? (cust.phone || '') : '',
         items: cart.map(x => ({ ...x })),
         total
       };
@@ -1778,7 +1964,43 @@
       openReceipt(sale);
     }
 
-    // ==================== RECEIPT ====================
+    // ==================== WHATSAPP, CANVAS IMAGE & PRINT RECEIPT ====================
+    function buildWhatsAppUrl(phone, msg) {
+      const digits = String(phone || '').replace(/\D/g, '');
+      const fullPhone = digits.length === 10 ? '91' + digits : digits;
+      return fullPhone
+        ? `https://wa.me/${fullPhone}?text=${encodeURIComponent(msg)}`
+        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+    }
+
+    function openWhatsApp(phone, msg, title = 'Shankaraiah Kiranam') {
+      const waUrl = buildWhatsAppUrl(phone, msg);
+      copyText(msg);
+
+      const a = document.createElement('a');
+      a.href = waUrl;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      try {
+        a.click();
+      } catch (e) {
+        try { window.open(waUrl, '_blank', 'noopener,noreferrer'); } catch (err) {}
+      }
+      document.body.removeChild(a);
+    }
+
+    function getReceiptCustomerPhone(sale) {
+      if (!sale || sale.paymentMode !== 'udhaar') return '';
+      if (sale.customerPhone) return sale.customerPhone;
+      const match = customers.find(c =>
+        (sale.customerId && c.id === sale.customerId) ||
+        (sale.customerName && c.name === sale.customerName)
+      );
+      return match ? (match.phone || '') : '';
+    }
+
     function openReceipt(sale) {
       activeReceipt = sale;
       document.getElementById('rec-store').textContent = I18N[lang].store_name;
@@ -1817,17 +2039,382 @@
       return lines.join('\n');
     }
 
-    function copyReceiptText() { if (activeReceipt) copyText(buildReceiptText(activeReceipt)); }
-    function shareReceiptWhatsApp() {
-      if (!activeReceipt) return;
-      window.open(`https://wa.me/?text=${encodeURIComponent(buildReceiptText(activeReceipt))}`, '_blank');
+    function buildPrintableReceiptHtml(sale) {
+      const store = esc(I18N[lang].store_name);
+      const dateStr = esc(new Date(sale.dateIso).toLocaleString());
+      const billId = esc(sale.id);
+      const payText = sale.paymentMode === 'udhaar'
+        ? `${esc(I18N[lang].mode_udhaar)}${sale.customerName ? ' • ' + esc(sale.customerName) : ''}`
+        : esc(I18N[lang].mode_cash);
+
+      const rowsHtml = sale.items.map(i => `
+        <tr>
+          <td style="padding:6px 0;border-bottom:1px solid #e5e7eb;">${esc(pName(i))}${i.isCustom ? ' *' : ''}</td>
+          <td style="padding:6px 4px;border-bottom:1px solid #e5e7eb;text-align:center;">${i.qty} ${esc(i.unit)}</td>
+          <td style="padding:6px 0;border-bottom:1px solid #e5e7eb;text-align:right;font-weight:700;">${fmt(getLineTotal(i))}</td>
+        </tr>
+      `).join('');
+
+      return `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>${billId} - ${store}</title>
+  <style>
+    @page { margin: 6mm; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Telugu", Arial, sans-serif;
+      color: #111827;
+      margin: 0;
+      padding: 12px;
+      background: #fff;
+    }
+    .sheet {
+      max-width: 320px;
+      margin: 0 auto;
+      border: 1px dashed #9ca3af;
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .center { text-align: center; }
+    h1 { font-size: 20px; margin: 0 0 4px; color: #065f46; }
+    .meta { font-size: 11px; color: #4b5563; margin: 2px 0; }
+    .badge {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 700;
+      background: ${sale.paymentMode === 'udhaar' ? '#fee2e2' : '#d1fae5'};
+      color: ${sale.paymentMode === 'udhaar' ? '#dc2626' : '#065f46'};
+    }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 12px; }
+    th {
+      text-align: left;
+      padding: 6px 0;
+      border-top: 1px dashed #9ca3af;
+      border-bottom: 1px dashed #9ca3af;
+      font-size: 11px;
+      text-transform: uppercase;
+      color: #374151;
+    }
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 17px;
+      font-weight: 900;
+      color: #065f46;
+      border-top: 2px dashed #9ca3af;
+      padding-top: 10px;
+      margin-top: 6px;
+    }
+    .footer { text-align: center; font-size: 11px; color: #6b7280; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <div class="center">
+      <h1>${store}</h1>
+      <div class="meta">${dateStr}</div>
+      <div class="meta" style="font-weight:800;color:#111827;font-size:12px;">${billId}</div>
+      <div class="badge">${payText}</div>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>${esc(I18N[lang].col_item)}</th>
+          <th style="text-align:center;">${esc(I18N[lang].col_qty)}</th>
+          <th style="text-align:right;">${esc(I18N[lang].col_total)}</th>
+        </tr>
+      </thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>
+    <div class="total-row">
+      <span>${esc(I18N[lang].grand_total)}</span>
+      <span>${fmt(sale.total)}</span>
+    </div>
+    <div class="footer">${esc(I18N[lang].thank_you)}</div>
+  </div>
+</body>
+</html>`;
     }
 
-    // ==================== INVENTORY (PRODUCTS) ====================
+    function printReceipt() {
+      if (!activeReceipt) return;
+      const html = buildPrintableReceiptHtml(activeReceipt);
+
+      try {
+        // Remove any previous print iframe
+        const oldFrame = document.getElementById('sk-print-iframe');
+        if (oldFrame) oldFrame.remove();
+
+        const iframe = document.createElement('iframe');
+        iframe.id = 'sk-print-iframe';
+        iframe.style.position = 'fixed';
+        iframe.style.right = '0';
+        iframe.style.bottom = '0';
+        iframe.style.width = '0';
+        iframe.style.height = '0';
+        iframe.style.border = '0';
+        document.body.appendChild(iframe);
+
+        const doc = iframe.contentWindow.document;
+        doc.open();
+        doc.write(html);
+        doc.close();
+
+        setTimeout(() => {
+          try {
+            iframe.contentWindow.focus();
+            iframe.contentWindow.print();
+          } catch (e) {
+            // Fallback to popup window if iframe print is blocked
+            const win = window.open('', '_blank', 'width=420,height=640');
+            if (win) {
+              win.document.open();
+              win.document.write(html);
+              win.document.close();
+              win.focus();
+              setTimeout(() => win.print(), 250);
+            } else {
+              window.print();
+            }
+          }
+        }, 250);
+      } catch (err) {
+        window.print();
+      }
+    }
+
+    function renderReceiptCanvas(sale) {
+      const scale = 2; // High-DPI crisp PNG
+      const width = 420;
+      const pad = 24;
+      const rowHeight = 32;
+      const headerHeight = 148;
+      const tableHeaderHeight = 34;
+      const footerHeight = 104;
+      const height = headerHeight + tableHeaderHeight + Math.max(1, sale.items.length) * rowHeight + footerHeight;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = width * scale;
+      canvas.height = height * scale;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(scale, scale);
+
+      // Background
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, width, height);
+
+      // Dashed outer receipt border
+      ctx.strokeStyle = '#9ca3af';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([6, 4]);
+      ctx.strokeRect(12, 12, width - 24, height - 24);
+      ctx.setLineDash([]);
+
+      // Header
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#065f46';
+      ctx.font = 'bold 22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Telugu", Arial, sans-serif';
+      ctx.fillText(I18N[lang].store_name, width / 2, 50);
+
+      ctx.fillStyle = '#6b7280';
+      ctx.font = '12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
+      ctx.fillText(new Date(sale.dateIso).toLocaleString(), width / 2, 72);
+
+      ctx.fillStyle = '#111827';
+      ctx.font = 'bold 14px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
+      ctx.fillText(sale.id, width / 2, 94);
+
+      // Payment Badge
+      const payText = sale.paymentMode === 'udhaar'
+        ? `${I18N[lang].mode_udhaar}${sale.customerName ? ' • ' + sale.customerName : ''}`
+        : I18N[lang].mode_cash;
+      ctx.font = 'bold 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
+      const badgeW = Math.min(width - 64, ctx.measureText(payText).width + 24);
+      const badgeX = (width - badgeW) / 2;
+      const badgeY = 106;
+      ctx.fillStyle = sale.paymentMode === 'udhaar' ? '#fee2e2' : '#d1fae5';
+      ctx.beginPath();
+      ctx.roundRect(badgeX, badgeY, badgeW, 22, 11);
+      ctx.fill();
+      ctx.fillStyle = sale.paymentMode === 'udhaar' ? '#dc2626' : '#065f46';
+      ctx.fillText(payText, width / 2, badgeY + 15);
+
+      // Table Header
+      let y = headerHeight;
+      ctx.strokeStyle = '#9ca3af';
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(pad, y);
+      ctx.lineTo(width - pad, y);
+      ctx.stroke();
+
+      ctx.fillStyle = '#374151';
+      ctx.font = 'bold 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(I18N[lang].col_item.toUpperCase(), pad, y + 20);
+      ctx.textAlign = 'center';
+      ctx.fillText(I18N[lang].col_qty.toUpperCase(), width * 0.63, y + 20);
+      ctx.textAlign = 'right';
+      ctx.fillText(I18N[lang].col_total.toUpperCase(), width - pad, y + 20);
+
+      y += tableHeaderHeight;
+      ctx.beginPath();
+      ctx.moveTo(pad, y - 6);
+      ctx.lineTo(width - pad, y - 6);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Item Rows
+      sale.items.forEach(item => {
+        const name = `${pName(item)}${item.isCustom ? ' *' : ''}`;
+        const shortName = name.length > 26 ? name.slice(0, 25) + '…' : name;
+        ctx.fillStyle = '#111827';
+        ctx.font = '600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Telugu", Arial, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(shortName, pad, y + 16);
+
+        ctx.fillStyle = '#4b5563';
+        ctx.font = '12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${item.qty} ${item.unit}`, width * 0.63, y + 16);
+
+        ctx.fillStyle = '#111827';
+        ctx.font = 'bold 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(fmt(getLineTotal(item)), width - pad, y + 16);
+
+        y += rowHeight;
+      });
+
+      // Grand Total
+      ctx.strokeStyle = '#9ca3af';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(pad, y + 4);
+      ctx.lineTo(width - pad, y + 4);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = '#065f46';
+      ctx.font = 'bold 19px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Telugu", Arial, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(I18N[lang].grand_total, pad, y + 36);
+      ctx.textAlign = 'right';
+      ctx.fillText(fmt(sale.total), width - pad, y + 36);
+
+      // Footer
+      ctx.fillStyle = '#6b7280';
+      ctx.font = '12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Telugu", Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(I18N[lang].thank_you, width / 2, y + 72);
+
+      return canvas;
+    }
+
+    function canvasToFile(canvas, filename) {
+      return new Promise(resolve => {
+        canvas.toBlob(blob => {
+          if (!blob) {
+            resolve(null);
+            return;
+          }
+          resolve(new File([blob], filename, { type: 'image/png' }));
+        }, 'image/png');
+      });
+    }
+
+    function triggerCanvasDownload(canvas, filename) {
+      const link = document.createElement('a');
+      link.download = filename;
+      link.href = canvas.toDataURL('image/png');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function downloadReceiptImage() {
+      if (!activeReceipt) return;
+      const canvas = renderReceiptCanvas(activeReceipt);
+      const filename = `bill_${activeReceipt.id}.png`;
+      triggerCanvasDownload(canvas, filename);
+      showToast(lang === 'te' ? 'రసీదు చిత్రం సేవ్ అయింది!' : 'Receipt image saved!');
+    }
+
+    function copyReceiptText() { if (activeReceipt) copyText(buildReceiptText(activeReceipt)); }
+
+    async function shareReceiptWhatsApp() {
+      if (!activeReceipt) return;
+      const sale = activeReceipt;
+      const msg = buildReceiptText(sale);
+      const phone = getReceiptCustomerPhone(sale);
+      const filename = `bill_${sale.id}.png`;
+
+      try {
+        const canvas = renderReceiptCanvas(sale);
+        const file = await canvasToFile(canvas, filename);
+
+        // Mobile native OS share sheet (just like sharing a local image to WhatsApp)
+        if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: `${I18N[lang].store_name} - ${sale.id}`,
+            text: msg
+          });
+          return;
+        }
+
+        // Fallback for desktop / browsers without file sharing support
+        triggerCanvasDownload(canvas, filename);
+        openWhatsApp(phone, msg, sale.id);
+        showToast(
+          lang === 'te'
+            ? 'రసీదు చిత్రం డౌన్‌లోడ్ అయింది & వాట్సాప్ తెరవబడింది!'
+            : 'Receipt image downloaded & WhatsApp opened!'
+        );
+      } catch (err) {
+        // Ignore user cancelling native share dialog
+        if (err && err.name === 'AbortError') return;
+        openWhatsApp(phone, msg, sale.id);
+        showToast(
+          lang === 'te'
+            ? 'వాట్సాప్ తెరుస్తున్నాం... (రసీదు కాపీ చేయబడింది!)'
+            : 'Opening WhatsApp... (Receipt copied!)'
+        );
+      }
+    }
+
+    // ==================== INVENTORY (PRODUCTS & CATEGORIES) ====================
+    function setInvCategory(cat) {
+      activeInvCat = cat;
+      renderInventory();
+    }
+
+    function renderInvCategoryChips() {
+      const wrap = document.getElementById('inv-cat-chips');
+      if (!wrap) return;
+      const allCats = ['ALL', ...categories];
+      wrap.innerHTML = allCats.map(c => {
+        const label = c === 'ALL' ? I18N[lang].cat_all : c;
+        const cls = activeInvCat === c ? 'cat-chip active' : 'cat-chip';
+        return `<button type="button" class="${cls}" onclick="setInvCategory('${esc(c).replace(/'/g, "\\'")}')">${esc(label)}</button>`;
+      }).join('');
+    }
+
     function renderInventory() {
+      renderInvCategoryChips();
       const list = document.getElementById('inventory-list');
+      if (!list) return;
       const q = (document.getElementById('inv-search').value || '').trim().toLowerCase();
-      const filtered = products.filter(p => !q || p.en.toLowerCase().includes(q) || (p.te || '').toLowerCase().includes(q));
+      const filtered = products.filter(p => {
+        const matchQ = !q || p.en.toLowerCase().includes(q) || (p.te || '').toLowerCase().includes(q);
+        const matchCat = activeInvCat === 'ALL' || (p.category || '') === activeInvCat;
+        return matchQ && matchCat;
+      });
 
       if (filtered.length === 0) {
         list.innerHTML = `<div class="card empty-state">No products found</div>`;
@@ -1839,29 +2426,52 @@
         return `
           <div class="row-card ${isLow ? 'low-stock' : ''}">
             <div style="min-width:160px;">
-              <div style="font-weight:800;font-size:15px;">${esc(p.en)} ${p.te ? `<span style="color:var(--primary-dark);font-size:13px;">(${esc(p.te)})</span>` : ''}</div>
+              <div style="font-weight:800;font-size:15px;">
+                ${esc(p.en)}
+                ${p.te ? `<span style="color:var(--primary-dark);font-size:13px;">(${esc(p.te)})</span>` : ''}
+                ${p.category ? `<span class="badge badge-gray" style="margin-left:5px;">${esc(p.category)}</span>` : ''}
+              </div>
               <div style="font-size:12px;color:var(--text-muted);margin-top:3px;">
                 <strong style="color:var(--text);">₹${Number(p.price).toFixed(2)}</strong> / ${esc(p.unit)} &nbsp;•&nbsp;
                 <span class="badge ${isLow ? 'badge-red' : 'badge-green'}">${I18N[lang].stock_lbl}: ${p.stock} ${esc(p.unit)} ${isLow ? '• ' + I18N[lang].low_stock : ''}</span>
               </div>
             </div>
             <div style="display:flex;gap:6px;">
-              <button class="btn btn-soft btn-sm" onclick="openProductModal('${p.id}')">✏️ ${I18N[lang].edit}</button>
-              <button class="btn btn-danger-soft btn-sm" onclick="deleteProduct('${p.id}')">🗑️</button>
+              <button type="button" class="btn btn-soft btn-sm" onclick="openProductModal('${p.id}')">✏️ ${I18N[lang].edit}</button>
+              <button type="button" class="btn btn-danger-soft btn-sm" onclick="deleteProduct('${p.id}')">🗑️</button>
             </div>
           </div>
         `;
       }).join('');
     }
 
+    function populateProductCategoryDropdown(selectedCat = '') {
+      const sel = document.getElementById('prod-cat');
+      if (!sel) return;
+      sel.innerHTML = `<option value="">-- ${I18N[lang].category_label} --</option>` +
+        categories.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+      sel.value = selectedCat || '';
+    }
+
+    function toggleInlineCategoryInput() {
+      const inp = document.getElementById('prod-cat-new');
+      inp.style.display = inp.style.display === 'none' ? 'block' : 'none';
+      if (inp.style.display === 'block') inp.focus();
+    }
+
     function openProductModal(id = null) {
       document.getElementById('prod-id').value = id || '';
+      const newCatInp = document.getElementById('prod-cat-new');
+      newCatInp.value = '';
+      newCatInp.style.display = 'none';
+
       if (id) {
         const p = products.find(x => x.id === id);
         if (!p) return;
         document.getElementById('prod-modal-title').textContent = I18N[lang].edit;
         document.getElementById('prod-en').value = p.en;
         document.getElementById('prod-te').value = p.te || '';
+        populateProductCategoryDropdown(p.category || '');
         document.getElementById('prod-price').value = p.price;
         document.getElementById('prod-unit').value = p.unit;
         document.getElementById('prod-stock').value = p.stock;
@@ -1869,6 +2479,7 @@
         document.getElementById('prod-modal-title').textContent = I18N[lang].add_product;
         document.getElementById('prod-en').value = '';
         document.getElementById('prod-te').value = '';
+        populateProductCategoryDropdown(activeInvCat !== 'ALL' ? activeInvCat : '');
         document.getElementById('prod-price').value = '';
         document.getElementById('prod-unit').value = 'kg';
         document.getElementById('prod-stock').value = '';
@@ -1878,10 +2489,22 @@
 
     function saveProductForm() {
       const id = document.getElementById('prod-id').value;
+      const newCatInp = document.getElementById('prod-cat-new');
+      let category = document.getElementById('prod-cat').value;
+      const typedCat = (newCatInp.value || '').trim();
+      if (newCatInp.style.display !== 'none' && typedCat) {
+        category = typedCat;
+        if (!categories.includes(typedCat)) {
+          categories.push(typedCat);
+          saveCategories();
+        }
+      }
+
       const obj = {
         id: id || ('p_' + Date.now()),
         en: document.getElementById('prod-en').value.trim(),
         te: document.getElementById('prod-te').value.trim(),
+        category,
         price: parseFloat(document.getElementById('prod-price').value) || 0,
         unit: document.getElementById('prod-unit').value,
         stock: parseFloat(document.getElementById('prod-stock').value) || 0
@@ -1899,10 +2522,64 @@
     }
 
     function deleteProduct(id) {
-      if (!window.confirm('Delete this product?')) return;
       products = products.filter(p => p.id !== id);
       saveProducts();
       renderAll();
+      showToast('Product deleted');
+    }
+
+    function openCategoriesModal() {
+      document.getElementById('new-cat-input').value = '';
+      renderCategoriesList();
+      openModal('categories-modal');
+    }
+
+    function renderCategoriesList() {
+      const list = document.getElementById('categories-list');
+      if (!list) return;
+      if (categories.length === 0) {
+        list.innerHTML = `<div class="empty-state">No categories yet</div>`;
+        return;
+      }
+      list.innerHTML = categories.map((cat, idx) => {
+        const count = products.filter(p => p.category === cat).length;
+        return `
+          <div class="row-card" style="padding:10px 12px;">
+            <div>
+              <strong style="font-size:14px;">${esc(cat)}</strong>
+              <span class="badge badge-gray" style="margin-left:6px;">${count}</span>
+            </div>
+            <button type="button" class="btn btn-danger-soft btn-sm" onclick="deleteCategory(${idx})">🗑️</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addCategoryFromModal() {
+      const inp = document.getElementById('new-cat-input');
+      const name = inp.value.trim();
+      if (!name) return;
+      if (categories.some(c => c.toLowerCase() === name.toLowerCase())) {
+        showToast('Category already exists', 'error');
+        return;
+      }
+      categories.push(name);
+      saveCategories();
+      inp.value = '';
+      renderCategoriesList();
+      renderAll();
+      showToast('Category added!');
+    }
+
+    function deleteCategory(idx) {
+      const removed = categories[idx];
+      categories.splice(idx, 1);
+      saveCategories();
+      if (activeSaleCat === removed) activeSaleCat = 'ALL';
+      if (activeInvCat === removed) activeInvCat = 'ALL';
+      renderCategoriesList();
+      renderAll();
+      showToast('Category deleted');
     }
 
     // ==================== SALES HISTORY ====================
@@ -1922,6 +2599,7 @@
       document.getElementById('stat-bills-count').textContent = sales.length;
 
       const list = document.getElementById('history-list');
+      if (!list) return;
       if (sales.length === 0) {
         list.innerHTML = `<div class="card empty-state">${I18N[lang].no_sales}</div>`;
         return;
@@ -1938,7 +2616,7 @@
             </div>
             <div style="font-size:11px;color:var(--text-muted);margin-top:3px;">${new Date(s.dateIso).toLocaleString()} • ${s.items.length} items</div>
           </div>
-          <button class="btn btn-soft btn-sm" onclick="openReceipt(sales[${idx}])">🧾 ${I18N[lang].view_receipt}</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="openReceipt(sales[${idx}])">🧾 ${I18N[lang].view_receipt}</button>
         </div>
       `).join('');
     }
@@ -1960,12 +2638,15 @@
       document.getElementById('stat-collected-today').textContent = fmt(collected);
 
       const badge = document.getElementById('khata-nav-badge');
-      badge.style.display = dueCount > 0 ? 'inline-block' : 'none';
-      badge.textContent = dueCount;
+      if (badge) {
+        badge.style.display = dueCount > 0 ? 'inline-block' : 'none';
+        badge.textContent = dueCount;
+      }
 
       const q = (document.getElementById('khata-search').value || '').trim().toLowerCase();
       const filtered = customers.filter(c => !q || c.name.toLowerCase().includes(q) || (c.phone || '').includes(q));
       const grid = document.getElementById('khata-grid');
+      if (!grid) return;
 
       if (filtered.length === 0) {
         grid.innerHTML = `<div class="card empty-state" style="grid-column:1/-1;">${I18N[lang].no_customers}</div>`;
@@ -1988,10 +2669,10 @@
               </div>
             </div>
             <div class="khata-actions">
-              <button class="btn btn-soft btn-sm" onclick="openTxModal('${c.id}','credit')">${I18N[lang].receive_pay}</button>
-              <button class="btn btn-danger-soft btn-sm" onclick="openTxModal('${c.id}','debit')">${I18N[lang].add_credit}</button>
-              <button class="btn btn-whatsapp btn-sm" onclick="sendKhataReminder('${c.id}')">${I18N[lang].wa_remind}</button>
-              <button class="btn btn-outline btn-sm" onclick="openLedgerModal('${c.id}')">${I18N[lang].ledger_hist}</button>
+              <button type="button" class="btn btn-soft btn-sm" onclick="openTxModal('${c.id}','credit')">${I18N[lang].receive_pay}</button>
+              <button type="button" class="btn btn-danger-soft btn-sm" onclick="openTxModal('${c.id}','debit')">${I18N[lang].add_credit}</button>
+              <button type="button" class="btn btn-whatsapp btn-sm" onclick="sendKhataReminder('${c.id}')">${I18N[lang].wa_remind}</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="openLedgerModal('${c.id}')">${I18N[lang].ledger_hist}</button>
             </div>
           </div>
         `;
@@ -2068,10 +2749,7 @@
       const msg = lang === 'te'
         ? `నమస్కారం ${c.name} గారు, శంకరయ్య కిరాణం నుండి రిమైండర్. మీ పెండింగ్ ఖాతా బాకీ ₹${bal.toFixed(2)}. దయచేసి వీలైనప్పుడు చెల్లించగలరు. ధన్యవాదాలు!`
         : `Namaste ${c.name}, a polite reminder from Shankaraiah Kiranam. Your pending Khata balance is ₹${bal.toFixed(2)}. Please settle at your convenience. Thank you!`;
-      const digits = (c.phone || '').replace(/\D/g, '');
-      const fullPhone = digits.length === 10 ? '91' + digits : digits;
-      const url = fullPhone ? `https://wa.me/${fullPhone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
-      window.open(url, '_blank');
+      openWhatsApp(c.phone || '', msg, 'Khata Reminder');
     }
 
     function openLedgerModal(custId) {
@@ -2099,7 +2777,7 @@
               <strong style="color:${e.type === 'credit' ? 'var(--primary)' : 'var(--danger)'};font-size:13px;">
                 ${e.type === 'credit' ? '-' : '+'}₹${Number(e.amount).toFixed(2)}
               </strong>
-              <button style="color:var(--text-muted);font-size:13px;" onclick="deleteLedgerEntry('${custId}','${e.id}')">🗑️</button>
+              <button type="button" style="color:var(--text-muted);font-size:13px;" onclick="deleteLedgerEntry('${custId}','${e.id}')">🗑️</button>
             </div>
           </div>
         `).join('');
@@ -2117,11 +2795,11 @@
     }
 
     function deleteCustomer(custId) {
-      if (!window.confirm('Delete this customer and all ledger entries?')) return;
       customers = customers.filter(c => c.id !== custId);
       saveCustomers();
       closeModal('ledger-modal');
       renderAll();
+      showToast('Customer deleted');
     }
 
     // ==================== FULL APP BACKUP / RESTORE ====================
@@ -2130,9 +2808,10 @@
     function exportFullBackup() {
       const payload = {
         store: 'Shankaraiah Kiranam',
-        version: 1,
+        version: 2,
         exportedAt: new Date().toISOString(),
         settings: { lang },
+        categories,
         products,
         sales,
         customers
@@ -2157,12 +2836,13 @@
         try {
           const data = JSON.parse(e.target.result);
           if (!data || typeof data !== 'object') throw new Error('Invalid');
+          if (Array.isArray(data.categories)) { categories = data.categories; saveCategories(); }
           if (Array.isArray(data.products)) { products = data.products; saveProducts(); }
           if (Array.isArray(data.sales)) { sales = data.sales; saveSales(); }
           if (Array.isArray(data.customers)) { customers = data.customers; saveCustomers(); }
           if (data.settings && (data.settings.lang === 'en' || data.settings.lang === 'te')) {
             lang = data.settings.lang;
-            localStorage.setItem(KEYS.lang, lang);
+            try { localStorage.setItem(KEYS.lang, lang); } catch (err) {}
           }
           applyLanguage();
           renderAll();
@@ -2177,11 +2857,14 @@
     }
 
     function resetAppToDefault() {
-      if (!window.confirm('Reset all products, sales, and khatas back to default?')) return;
+      categories = [...DEFAULT_CATEGORIES];
       products = [...DEFAULT_PRODUCTS];
       sales = [];
       customers = [];
       cart = [];
+      activeSaleCat = 'ALL';
+      activeInvCat = 'ALL';
+      saveCategories();
       saveProducts();
       saveSales();
       saveCustomers();
