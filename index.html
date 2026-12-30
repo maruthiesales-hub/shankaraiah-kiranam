@@ -336,19 +336,20 @@
     /* Classic Product Card Grid Format */
     .products-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
+      grid-template-columns: 1fr;
+      gap: 8px;
     }
     .prod-card {
       background: #fff;
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 12px;
+      padding: 11px 14px;
       text-align: left;
       display: flex;
-      flex-direction: column;
+      flex-direction: row;
+      align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 10px;
       box-shadow: var(--shadow);
       cursor: pointer;
       transition: transform 0.1s, border-color 0.15s;
@@ -358,7 +359,7 @@
     .prod-card.low-stock { border-color: #fca5a5; background: #fffafb; }
     .prod-name { font-size: 14px; font-weight: 800; color: var(--text); }
     .prod-sub { font-size: 11px; color: var(--text-muted); }
-    .prod-bottom { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; }
+    .prod-bottom { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
     .prod-price { font-size: 15px; font-weight: 900; color: var(--primary-dark); }
 
     /* Cart Panel */
@@ -526,7 +527,7 @@
       .nav-badge { position: static; margin-left: 4px; }
       .sales-layout { grid-template-columns: 1.4fr 1fr; align-items: start; }
       .cart-sticky { position: sticky; top: 120px; }
-      .products-grid { grid-template-columns: repeat(3, 1fr); }
+      .products-grid { grid-template-columns: 1fr; }
       .stats-grid { grid-template-columns: repeat(4, 1fr); }
       .stats-grid.three-col { grid-template-columns: repeat(3, 1fr); }
       .khata-grid { grid-template-columns: repeat(2, 1fr); }
@@ -1627,19 +1628,42 @@
         const priceMatch = part.match(/(?:₹|rs\.?|rupees?|రూపాయలు|రూ\.?)\s*(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s*(?:₹|rs\.?|rupees?|రూపాయలు|రూ\.?)/i);
 
         if (matched && !priceMatch) {
-          const qtyMatch = part.match(/(\d+(?:\.\d+)?)/);
-          const qty = qtyMatch ? parseFloat(qtyMatch[1]) : 1;
-          // Detect unit spoken or typed (g/grams/gm, kg, ml, l/litre)
-          let unitOverride = null;
-          if (/\b\d+(?:\.\d+)?\s*(?:g|gm|gms|gram|grams|గ్రా|గ్రాములు)\b/i.test(part)) {
-            unitOverride = 'g';
-          } else if (/\b\d+(?:\.\d+)?\s*(?:kg|kgs|kilo|kilos|కేజీ|కిలో)\b/i.test(part)) {
-            unitOverride = 'kg';
-          } else if (/\b\d+(?:\.\d+)?\s*(?:ml|మి\.లీ)\b/i.test(part)) {
-            unitOverride = 'ml';
-          } else if (/\b\d+(?:\.\d+)?\s*(?:l|ltr|liter|litre|liters|litres|లీటర్)\b/i.test(part)) {
-            unitOverride = 'L';
+          // If the matched product name ALREADY contains a pack size like "500ml", "1kg", "500g", "1L",
+          // remove that size from the spoken phrase before extracting the order quantity!
+          let qtyText = part;
+          const pEn = (matched.en || '').toLowerCase();
+          const packSizeMatch = pEn.match(/\b(\d+(?:\.\d+)?\s*(?:ml|l|ltr|litre|liter|g|gm|gms|gram|grams|kg|kgs))\b/i);
+          let hasPackSize = false;
+          if (packSizeMatch) {
+            hasPackSize = true;
+            const sizeVal = packSizeMatch[1].replace(/\s+/g, '');
+            // Remove matching size from the spoken text (with or without space)
+            const sizeRe = new RegExp('\\b' + sizeVal.replace(/([a-z]+)/i, '\\s*$1') + '\\b', 'i');
+            qtyText = qtyText.replace(sizeRe, ' ').trim();
           }
+
+          // Detect unit override only if the product is NOT already a fixed-size pack
+          let unitOverride = null;
+          let qty = 1;
+
+          if (hasPackSize) {
+            // Remaining number (if any) is the count of packets/bottles (e.g. "2 freedom sunflower oil 500ml" -> 2)
+            const countMatch = qtyText.match(/\b(\d+(?:\.\d+)?)\b/);
+            qty = countMatch ? parseFloat(countMatch[1]) : 1;
+          } else {
+            const qtyMatch = qtyText.match(/(\d+(?:\.\d+)?)/);
+            qty = qtyMatch ? parseFloat(qtyMatch[1]) : 1;
+            if (/\b\d+(?:\.\d+)?\s*(?:g|gm|gms|gram|grams|గ్రా|గ్రాములు)\b/i.test(qtyText)) {
+              unitOverride = 'g';
+            } else if (/\b\d+(?:\.\d+)?\s*(?:kg|kgs|kilo|kilos|కేజీ|కిలో)\b/i.test(qtyText)) {
+              unitOverride = 'kg';
+            } else if (/\b\d+(?:\.\d+)?\s*(?:ml|మి\.లీ)\b/i.test(qtyText)) {
+              unitOverride = 'ml';
+            } else if (/\b\d+(?:\.\d+)?\s*(?:l|ltr|liter|litre|liters|litres|లీటర్)\b/i.test(qtyText)) {
+              unitOverride = 'L';
+            }
+          }
+
           addToCart(matched.id, qty, unitOverride);
           addedCount++;
           return;
