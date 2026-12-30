@@ -1693,6 +1693,7 @@
       const arrow = document.getElementById('sale-arrow-btn');
       if (q.length > 0) {
         isSaleGridOpen = true;
+        activeSaleCat = 'ALL'; // Search across all categories when typing
         if (panel) panel.classList.add('open');
         if (arrow) arrow.classList.add('open');
       } else {
@@ -1764,12 +1765,12 @@
       const grid = document.getElementById('sale-products-grid');
       if (!grid) return;
       const q = (document.getElementById('sale-search').value || '').trim().toLowerCase();
+      const words = q ? q.split(/\s+/).filter(Boolean) : [];
       const filtered = products.filter(p => {
-        const matchQ = !q ||
-          (p.en || '').toLowerCase().includes(q) ||
-          (p.te || '').toLowerCase().includes(q) ||
-          (p.category || '').toLowerCase().includes(q);
-        const matchCat = activeSaleCat === 'ALL' || (p.category || '') === activeSaleCat;
+        const haystack = `${p.en || ''} ${p.te || ''} ${p.category || ''}`.toLowerCase();
+        const matchQ = words.length === 0 || words.every(w => haystack.includes(w));
+        // Ignore category chip while searching so all matching products show up
+        const matchCat = q.length > 0 || activeSaleCat === 'ALL' || (p.category || '') === activeSaleCat;
         return matchQ && matchCat;
       });
 
